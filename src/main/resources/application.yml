@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: warehouse
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/warehouse
+    hikari:
+      username: adela
+      password: adela
+      driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+application:
+  security:
+    jwt:
+      secret-key: D5AAAB311E2BBE015C400488A99CED1438C7FB3FD623FDFE98207AD3687CCB6C
+      expiration: 86400000 # a day
+
