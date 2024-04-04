@@ -14,6 +14,5 @@ public interface InventoryItemMapper {
     InventoryItemResponse inventoryItemToInventoryItemResponse(InventoryItem inventoryItem);
     InventoryItem inventoryItemRequestToInventoryItem(InventoryItemRequest request);
 
-    @Mapping(target = "id", ignore = true)
     void updateInventoryItemFromRequest(InventoryItemRequest request, @MappingTarget InventoryItem inventoryItem);
 }

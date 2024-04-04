@@ -13,7 +13,6 @@ public interface TruckMapper {
 
     TruckResponse truckToTruckResponse(Truck truck);
 
-    @Mapping(target = "id", ignore = true)
     void updateTruckFromRequest(TruckRequest truckRequest, @MappingTarget Truck truck);
     Truck truckRequestToTruck(TruckRequest truckRequest);
 }

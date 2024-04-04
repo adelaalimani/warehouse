@@ -19,7 +19,6 @@ public interface UserMapper {
   }
 
   @Mapping(target = "password", expression = "java(encodePassword(request, passwordEncoder))")
-  @Mapping(target = "id", ignore = true)
   void updateUserFromRequest(PersistUserRequest request, PasswordEncoder passwordEncoder, @MappingTarget User user);
 
 }
