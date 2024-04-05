@@ -28,7 +28,7 @@ public class InventoryItem {
 
     private Double packageVolume;
 
-    @OneToMany(mappedBy = "inventoryItem", fetch = FetchType.EAGER, orphanRemoval = true)
+    @OneToMany(mappedBy = "inventoryItem", fetch = FetchType.LAZY, orphanRemoval = true)
     private List<OrderItem> items;
 
 }

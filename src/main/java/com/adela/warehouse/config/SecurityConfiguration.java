@@ -11,9 +11,10 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.authentication.logout.LogoutHandler;
 
 import static com.adela.warehouse.user.Role.*;
-import static com.adela.warehouse.utils.UserPermissions.*;
+import static com.adela.warehouse.utils.ApiPath.*;
 
 @Configuration
 @EnableWebSecurity
@@ -22,12 +23,12 @@ public class SecurityConfiguration {
 
     private final JwtAuthenticationFilter jwtAuthFilter;
     private final AuthenticationProvider authenticationProvider;
-    private final LogoutService logoutService;
+    private final LogoutHandler logoutHandler;
 
-    public SecurityConfiguration(JwtAuthenticationFilter jwtAuthFilter, AuthenticationProvider authenticationProvider, LogoutService logoutService) {
+    public SecurityConfiguration(JwtAuthenticationFilter jwtAuthFilter, AuthenticationProvider authenticationProvider, LogoutHandler logoutHandler) {
         this.jwtAuthFilter = jwtAuthFilter;
         this.authenticationProvider = authenticationProvider;
-        this.logoutService = logoutService;
+        this.logoutHandler = logoutHandler;
     }
 
     @Bean
@@ -37,10 +38,10 @@ public class SecurityConfiguration {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(req ->
                         req
-                                .requestMatchers(SYSTEM_ADMIN_ENDPOINTS).hasAnyRole(SYSTEM_ADMIN.name())
-                                .requestMatchers(CLIENT_ENDPOINTS).hasAnyRole(CLIENT.name())
-                                .requestMatchers(WAREHOUSE_MANAGER_ENDPOINTS).hasAnyRole(WAREHOUSE_MANAGER.name())
-                                .requestMatchers(WHITE_LIST_URL).permitAll()
+                                .requestMatchers(SYSTEM_ADMIN_API_PATHS).hasRole(SYSTEM_ADMIN.name())
+                                .requestMatchers(CLIENT_API_PATHS).hasRole(CLIENT.name())
+                                .requestMatchers(WAREHOUSE_MANAGER_API_PATHS).hasRole(WAREHOUSE_MANAGER.name())
+                                .requestMatchers(WHITE_LIST_PATHS).permitAll()
                                 .anyRequest().authenticated()
 
                 )
@@ -49,8 +50,8 @@ public class SecurityConfiguration {
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .logout(logout ->
                         logout.
-                                logoutUrl("/api/v1/auth/logout")
-                                .addLogoutHandler(logoutService)
+                                logoutUrl(LOGOUT_PATH)
+                                .addLogoutHandler(logoutHandler)
                                 .logoutSuccessHandler((request, response, authentication) -> SecurityContextHolder.clearContext()));
 
         return http.build();

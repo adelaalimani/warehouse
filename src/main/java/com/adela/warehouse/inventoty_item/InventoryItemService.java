@@ -1,5 +1,6 @@
 package com.adela.warehouse.inventoty_item;
 
+import com.adela.warehouse.exception.InventoryItemNotFoundException;
 import com.adela.warehouse.inventoty_item.dto.InventoryItemRequest;
 import com.adela.warehouse.inventoty_item.dto.InventoryItemResponse;
 import com.adela.warehouse.mapper.InventoryItemMapper;
@@ -32,8 +33,8 @@ public class InventoryItemService {
 
     public InventoryItemResponse updateInventoryItem(Long inventoryItemId, InventoryItemRequest request){
         InventoryItem itemToUpdate = inventoryItemRepository.findById(inventoryItemId).orElseThrow(
-                () ->new IllegalStateException("Inventory item with id: " + inventoryItemId + " does not exist.")
-        );
+                () -> new InventoryItemNotFoundException(inventoryItemId));
+
         mapper.updateInventoryItemFromRequest(request,itemToUpdate);
 
         inventoryItemRepository.save(itemToUpdate);
@@ -61,7 +62,7 @@ public class InventoryItemService {
 
     public InventoryItemResponse findInventoryItem(Long inventoryItemId){
         InventoryItem item = inventoryItemRepository.findById(inventoryItemId)
-                .orElseThrow(()-> new IllegalStateException("Inventory Item with id: "+ inventoryItemId + " is not found."));
+                .orElseThrow(()-> new InventoryItemNotFoundException(inventoryItemId));
         return mapper.inventoryItemToInventoryItemResponse(item);
     }
 }

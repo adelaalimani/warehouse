@@ -1,5 +1,6 @@
 package com.adela.warehouse.order;
 
+import com.adela.warehouse.exception.InventoryItemNotFoundException;
 import com.adela.warehouse.inventoty_item.InventoryItem;
 import com.adela.warehouse.inventoty_item.InventoryItemRepository;
 import com.adela.warehouse.mapper.OrderMapper;
@@ -11,14 +12,9 @@ import com.adela.warehouse.order_item.OrderItem;
 import com.adela.warehouse.order_item.OrderItemRepository;
 import com.adela.warehouse.order_item.dto.OrderItemRequest;
 import com.adela.warehouse.user.User;
-import com.adela.warehouse.user.UserRepository;
 import com.adela.warehouse.user.UserService;
 import jakarta.transaction.Transactional;
 import org.apache.logging.log4j.LogManager;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -62,7 +58,7 @@ public class OrderService {
             orderItem.setOrder(order);
             InventoryItem inventoryItem = inventoryItemRepository.
                     findById(request.getInventoryItemId()).
-                    orElseThrow(() -> new IllegalStateException("Item with id: " + request.getInventoryItemId() + " not found"));
+                    orElseThrow(() -> new InventoryItemNotFoundException(request.getInventoryItemId()));
 
             orderItem.setInventoryItem(inventoryItem);
             orderItem.setRequestedQuantity(request.getRequestedQuantity());
@@ -102,7 +98,7 @@ public class OrderService {
                 orderItemRequest -> {
                     Long inventoryItemId = orderItemRequest.getInventoryItemId();
                     InventoryItem inventoryItem = inventoryItemRepository.findById(inventoryItemId)
-                            .orElseThrow(()-> new IllegalStateException("Inventory Item with id: " + inventoryItemId + " doesn't exist"));
+                            .orElseThrow(()-> new InventoryItemNotFoundException(inventoryItemId));
                     List<OrderItem> orderItemsRequested = inventoryItem.getItems();
 
                     if (!Collections.disjoint(orderItems, orderItemsRequested)) {
